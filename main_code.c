@@ -17,11 +17,11 @@ local responders and community members to help them stay informed about possible
 */
 
 /*This project contains the following features:
-1. Adding Road-Hazards -  Records the location, hazard type, description, reporter, date reported,
+1. Adding Road-Hazards -  Records the location, hazard type, description, reporter, date reported(that also checks if the date is valid in format),
    and current status in hazards.txt.
 2. Viewing Hazards -  Displays all reports saved in hazards.txt.
 3. Searching Hazards - Finds and displays reports containing a location or hazard keyword.
-4. Updating Hazards - Finds a report by location, marks it as cleared, and records the date cleared.
+4. Updating Hazards - Finds a report by location, marks it as cleared, and records the date cleared(that also checks if the date is valid in format.
 */
 
 /*The respective assigned parts:
@@ -29,6 +29,8 @@ local responders and community members to help them stay informed about possible
 2. Viewing hazards - Pasamba, Clark
 3. Searching hazards - Pasamba, Clark
 4. Updating hazards - Urdelas, Braxten
+5. int main() contents - Urdelas, Braxten
+6. Date Validation - Pasamba, Clark and Maigue, Riyanna Margo
 */
 
 /*Lastly, a few comments are included throughout the major sections of our code to briefly explain the purpose of each section.*/
@@ -58,7 +60,7 @@ void searchHazards();
 // Finds a report by location and changes its status to Cleared.
 void updateHazardStatus();
 
-    // Assigned to Pasamba, Clark & Maigue, Riyanna Margo
+    // Assigned to Pasamba, Clark and Maigue, Riyanna Margo
 // Checks if the date entered of the user is valid through the non-void function isValidDate.
 int isValidDate(char date[]);
 
