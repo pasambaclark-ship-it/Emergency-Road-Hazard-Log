@@ -2,17 +2,48 @@
 #include <string.h>
 #include<windows.h>
 
+/*Welcome to our "Community Road Hazard Reporting and Tracking System". 
+We developed this project during the ASEAN Summit after brainstorming ideas for a text file-based project 
+that would be innovative yet practical and useful not only for us students but also for the community. 
+Since there have been numerous unreported road blockages due to the Summit, we decided to base our project on this issue. 
+However, our system covers not only blocked roads but also other possible road hazards that may hinder travel, 
+helping commuters, drivers, and everyday Filipinos become more aware of road conditions and potential travel obstacles.*/
+
+/*
+Although this project does not provide real-time updates, and its reports may require verification, 
+it can still help users record and share road hazards through a simple text file. 
+Users can independently use the system to document hazards and share their saved reports with 
+local responders and community members to help them stay informed about possible road conditions and travel obstacles.
+*/
+
+/*This project contains the following features:
+1. Adding Road-Hazards -  Records the location, hazard type, description, reporter, date reported,
+   and current status in hazards.txt.
+2. Viewing Hazards -  Displays all reports saved in hazards.txt.
+3. Searching Hazards - Finds and displays reports containing a location or hazard keyword.
+4. Updating Hazards - Finds a report by location, marks it as cleared, and records the date cleared.
+*/
+
+/*The respective assigned parts:
+1. Adding Road-hazards - Maigue, Riyanna Margo
+2. Viewing hazards - Pasamba, Clark
+3. Searching hazards - Pasamba, Clark
+4. Updating hazards - Urdelas, Braxten
+*/
+
+/*Lastly, a few comments are included throughout the major sections of our code to briefly explain the purpose of each section.*/
 
 #define HAZARD_FILE "hazards.txt"
 #define LOCATION_SIZE 100
-#define TYPE_SIZE 50
+#define TYPE_SIZE 50            /* File name and maximum input sizes used throughout the program. */
 #define DESCRIPTION_SIZE 200
 #define NAME_SIZE 50
 #define DATE_SIZE 20
 #define STATUS_SIZE 20
 #define LINE_SIZE 512
 
-//Yanna
+    // Assigned to Maigue, Riyanna Margo
+// Adds a new hazard report to the text file.
 void addHazard(void)
 {
     char location[LOCATION_SIZE];
@@ -29,9 +60,10 @@ void addHazard(void)
 
     do
     {
-        Sleep(1000);
+        // This collects the location and details for this report.
+        Sleep(400);
         printf("\n===== REPORT ROAD HAZARD =====\n");
-
+    
     printf("Enter location: ");
     fgets(location, sizeof(location), stdin);
     location[strcspn(location, "\n")] = '\0';
@@ -52,89 +84,118 @@ void addHazard(void)
     fgets(dateReported, sizeof(dateReported), stdin);
     dateReported[strcspn(dateReported, "\n")] = '\0';
 
-    Sleep(1000);
-
-    printf("\nChoose the report status:\n");
+    do{
     printf("1. Blocked (active hazard or closure)\n");
     printf("2. Cleared (already reopened)\n");
     printf("Enter 1 or 2: ");
+
     fgets(choiceText, sizeof(choiceText), stdin);
-    choice = choiceText[0] - '0';
+    choiceText[strcspn(choiceText, "\n")] = '\0';
 
-    switch (choice)
+    if (strcmp(choiceText, "1") == 0)
+        choice = 1;
+    else if (strcmp(choiceText, "2") == 0)
+        choice = 2;
+    else
     {
-        case 1:
-            strcpy(status, "Blocked");
-            strcpy(dateCleared, "N/A");
-            break;
-        case 2:
-            Sleep(1000);
-            strcpy(status, "Cleared");
-            Sleep(1000);
-            printf("Enter date cleared (YYYY-MM-DD): ");
-            fgets(dateCleared, sizeof(dateCleared), stdin);
-            dateCleared[strcspn(dateCleared, "\n")] = '\0';
-            break;
-        default:
-            Sleep(2000);
-            printf("Invalid choice. The report will be saved as Blocked.\n");
-            strcpy(status, "Blocked");
-            strcpy(dateCleared, "N/A");
-            break;
+        choice = 0;
+        printf("Invalid choice. Please enter 1 or 2.\n");
     }
+    } while (choice != 1 && choice != 2);
 
+    // Set the status and cleared date based on the user's choice.
+    if (choice == 1)
+    {
+        strcpy(status, "Blocked");
+        strcpy(dateCleared, "N/A");
+    }
+    else
+    {
+        strcpy(status, "Cleared");
+        printf("Enter date cleared (YYYY-MM-DD): ");
+        fgets(dateCleared, sizeof(dateCleared), stdin);
+        dateCleared[strcspn(dateCleared, "\n")] = '\0';
+    }
+    // This rejects the separator character so the saved fields stay readable.
     if (strchr(location, '|') != NULL || strchr(hazardType, '|') != NULL ||
         strchr(description, '|') != NULL || strchr(reportedBy, '|') != NULL ||
         strchr(dateReported, '|') != NULL || strchr(dateCleared, '|') != NULL)
     {
-        Sleep(1000);
         printf("Do not use the | character in any answer. Report not saved.\n");
         return;
     }
-
+    // This opens the file in append mode so older reports are kept.
     fp = fopen(HAZARD_FILE, "a");
     if (fp == NULL)
     {
-        Sleep(2000);
         printf("Could not open hazards.txt. The report was not saved.\n");
         return;
     }
-
+    // This saves all report fields on one pipe-separated line for easy viewing.
     fprintf(fp, "%s|%s|%s|%s|%s|%s|%s\n",
             location, hazardType, description, reportedBy,
             dateReported, status, dateCleared);
 
     fclose(fp);
-    Sleep(2000);
+    Sleep(400);
     printf("Hazard report saved.\n");
-    Sleep(1000);
     printf("\nWould you like to add another report? (Y/N): ");
     fgets(again, sizeof(again), stdin);
 
     } while (again[0] == 'y' || again[0] == 'Y');
 }
 
-
-
-void viewHazards(void){
+        // Assigned to Pasamba, Clark
+// Displays every saved report by reading the file one line at a time.
+void viewHazards(void)
+{
+    char location[LOCATION_SIZE];
     char line[LINE_SIZE];
+    char hazardType[TYPE_SIZE];
+    char description[DESCRIPTION_SIZE];
+    char reportedBy[NAME_SIZE];
+    char dateReported[DATE_SIZE];
+    char status[STATUS_SIZE];
+    char dateCleared[DATE_SIZE];
     FILE *fp;
 
     fp = fopen(HAZARD_FILE, "r");
-    if(fp==NULL){
-        Sleep(2000);
+
+    if (fp == NULL)
+    {
         printf("No hazard reports found.\n");
         return;
     }
-    Sleep(1000);
+
+    Sleep(300);
     printf("\n===== ALL HAZARD REPORTS =====\n");
 
-    while(fgets(line, sizeof(line), fp) !=NULL){
-        printf("%s", line);
+    while (fgets(line, sizeof(line), fp) != NULL)
+{
+    if (sscanf(line,
+        "%99[^|]|%49[^|]|%199[^|]|%49[^|]|%19[^|]|%19[^|]|%19[^\n]",
+        location, hazardType, description, reportedBy,
+        dateReported, status, dateCleared) == 7)
+    {
+        printf("\nLocation: %s\n", location);
+        printf("Hazard type: %s\n", hazardType);
+        printf("Description: %s\n", description);
+        printf("Reported by: %s\n", reportedBy);
+        printf("Date reported: %s\n", dateReported);
+        printf("Status: %s\n", status);
+        printf("Date cleared: %s\n", dateCleared);
+        printf("------------------------------\n");
     }
+    else
+    {
+        printf("Could not read this report: %s", line);
+    }
+}
     fclose(fp);
 }
 
+        // Assigned to Pasamba, Clark
+// Searches the saved report lines for a user-entered word or phrase.
 void searchHazards()
 {
     char searchText[LOCATION_SIZE];
@@ -142,14 +203,13 @@ void searchHazards()
     FILE *fp;
     int found = 0;
 
-    Sleep(1000);
-    printf("Enter a Location or Hazard to search: ");
+    printf("Enter a location or hazard to search (case-sensitive): ");
     fgets(searchText, sizeof(searchText), stdin);
     searchText[strcspn(searchText, "\n")] = '\0';
 
+    // Do not search when the user entered an empty query.
     if (searchText[0] == '\0')
     {
-        Sleep(1000);
         printf("Please enter something to search for.\n");
         return;
     }
@@ -157,11 +217,10 @@ void searchHazards()
     fp = fopen(HAZARD_FILE, "r");
     if (fp == NULL)
     {
-        Sleep(2000);
         printf("No hazard reports found.\n");
         return;
     }
-    Sleep(1000);
+    Sleep(300);
     printf("\n===== SEARCH RESULTS =====\n");
 
     while (fgets(line, sizeof(line), fp) != NULL)
@@ -175,14 +234,14 @@ void searchHazards()
 
     if (found == 0)
     {
-        Sleep(2000);
         printf("No matching hazard report found.\n");
     }
 
     fclose(fp);
 }
 
-// BRAXTENN 
+        // Assigned to Urdelas, Braxten
+// Finds a report by location and changes its status to Cleared.
 void updateHazardStatus()
 {
     char searchLocation[LOCATION_SIZE];
@@ -205,7 +264,7 @@ void updateHazardStatus()
     int validDate;
     int i;
 
-    Sleep(1000);
+    Sleep(300);
     printf("\n===== UPDATE HAZARD STATUS =====\n");
 
     printf("Enter location of the hazard to update: ");
@@ -214,7 +273,6 @@ void updateHazardStatus()
 
     if (strchr(searchLocation, '|') != NULL)
     {
-        Sleep(1000);
         printf("Location cannot contain the | character.\n");
         return;
     }
@@ -223,17 +281,15 @@ void updateHazardStatus()
 
     if (fp == NULL)
     {
-        Sleep(2000);
         printf("No hazard reports found.\n");
         return;
     }
-
+    // This avoids overwriting a temporary file that may already exist.
     check = fopen("hazards_update_temp.tmp", "r");
     if (check != NULL)
     {
         fclose(check);
         fclose(fp);
-        Sleep(2000);
         printf("Temporary file already exists. No files were changed.\n");
         return;
     }
@@ -242,7 +298,6 @@ void updateHazardStatus()
 
     if (temp == NULL)
     {
-        Sleep(2000);
         printf("Could not create temporary file.\n");
         fclose(fp);
         return;
@@ -250,6 +305,7 @@ void updateHazardStatus()
 
     while (fgets(line, sizeof(line), fp) != NULL)
     {
+        // This splits the saved line back into its report fields.
         if (sscanf(line,
             "%99[^|]|%49[^|]|%199[^|]|%49[^|]|%19[^|]|%19[^|]|%19[^\n]",
             location, hazardType, description, reportedBy,
@@ -258,11 +314,10 @@ void updateHazardStatus()
             fprintf(temp, "%s", line);
             continue;
         }
-
+        // This updates only the record whose location matches the user input.
         if (strcmp(location, searchLocation) == 0)
         {
             found = 1;
-            Sleep(1000);
             printf("\n===== HAZARD REPORT FOUND =====\n");
             printf("Location: %s\n", location);
             printf("Hazard Type: %s\n", hazardType);
@@ -317,7 +372,6 @@ void updateHazardStatus()
 
                     if (validDate == 0)
                     {
-                        Sleep(1000);
                         printf("Invalid date format. Use YYYY-MM-DD.\n");
                     }
                 } while (validDate == 0);
@@ -340,12 +394,11 @@ void updateHazardStatus()
 
     if (found == 0)
     {
-        Sleep(2000);
         printf("\nNo matching hazard report found.\n");
         remove("hazards_update_temp.tmp");
         return;
     }
-
+    // This keeps the original file safe while replacing it with the updated copy.
     check = fopen("hazards_update_backup.bak", "r");
     if (check != NULL)
     {
@@ -371,11 +424,11 @@ void updateHazardStatus()
     }
 
     remove("hazards_update_backup.bak");
-    Sleep(2000);
+    Sleep(400);
     printf("\nHazard records updated successfully!\n");
 }
 
-
+// The codes main function.
 int main()
 {
     int choice;
@@ -383,7 +436,7 @@ int main()
 
     do
     {
-        Sleep(2000);
+        Sleep(300);
         printf("\n====================================\n");
         printf("           ROAD HAZARD LOG\n");
         printf("====================================\n");
@@ -419,12 +472,10 @@ int main()
                 break;
 
             case 5:
-                Sleep(2000);
                 printf("\nThank you for using Road Hazard Log!\n");
                 break;
 
             default:
-                Sleep(2000);
                 printf("\nInvalid choice. Please try again.\n");
         }
 
@@ -432,11 +483,3 @@ int main()
 
     return 0;
 }
-
-
-
-
-
-
-
-
