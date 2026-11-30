@@ -451,7 +451,26 @@ int main()
         printf("Enter your choice: ");
 
         fgets(choiceText, sizeof(choiceText), stdin);
-        choice = choiceText[0] - '0';
+        choiceText[strcspn(choiceText, "\n")] = '\0';
+
+        if (strcmp(choiceText, "1") == 0){
+            choice = 1;
+        }
+        else if (strcmp(choiceText, "2") == 0){
+             choice = 2;
+        }     
+        else if (strcmp(choiceText, "3") == 0){
+            choice = 3;
+        }     
+        else if (strcmp(choiceText, "4") == 0){
+            choice = 4;
+        }     
+        else if (strcmp(choiceText, "5") == 0){
+            choice = 5;
+        }     
+        else{
+            choice = 0;
+        } 
 
         switch (choice)
         {
